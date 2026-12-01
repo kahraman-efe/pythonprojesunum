@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beslenme Takip — Kalori, makro ve su takibi</title>
+<meta name="description" content="Kalori, makro, su ve adım takibi yapan ücretsiz masaüstü beslenme uygulaması. Windows için tek tıkla indir.">
+<meta property="og:title" content="Beslenme Takip">
+<meta property="og:description" content="Kalori, makro, su ve adım takibi yapan ücretsiz masaüstü beslenme uygulaması.">
+<meta property="og:image" content="https://kahraman-efe.github.io/pythonprojesunum/img/home.webp">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+<style>
+  :root{
+    --deep:#0d0f1a;--base:#12151f;--card:#1a1e2e;--raised:#222740;--border:#2e3354;
+    --accent:#00e5c4;--accent2:#7b5cfa;--warn:#ffbe0b;
+    --hi:#f0f4ff;--mid:#8892b0;--dim:#4a5180;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,"Inter",Roboto,sans-serif;
+    background:var(--base);color:var(--hi);line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+  /* Üst bar */
+  nav{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;text-decoration:none}
+  .brand span{color:var(--accent);font-size:24px}
+  .gh{color:var(--mid);text-decoration:none;font-size:15px;display:flex;align-items:center;gap:8px}
+  .gh:hover{color:var(--hi)}
+
+  /* Giriş */
+  header{padding:56px 0 40px;text-align:center}
+  .badge{display:inline-block;border:1px solid var(--border);background:var(--card);
+    color:var(--mid);font-size:13px;padding:6px 14px;border-radius:999px;margin-bottom:24px}
+  h1{font-size:clamp(36px,6vw,60px);line-height:1.1;letter-spacing:-.02em;margin-bottom:18px}
+  h1 em{font-style:normal;color:var(--accent)}
+  .lead{color:var(--mid);font-size:clamp(16px,2vw,19px);max-width:620px;margin:0 auto 34px}
+  .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:10px;padding:15px 26px;border-radius:12px;
+    font-weight:700;font-size:16px;text-decoration:none;transition:transform .15s,box-shadow .15s}
+  .btn:hover{transform:translateY(-2px)}
+  .btn-primary{background:var(--accent);color:var(--deep);box-shadow:0 8px 30px -8px rgba(0,229,196,.55)}
+  .btn-ghost{background:var(--raised);border:1px solid var(--border)}
+  .meta{margin-top:16px;color:var(--dim);font-size:13px}
+  .meta a{color:var(--mid)}
+
+  /* Ekran görüntüsü */
+  .shot{margin:52px auto 0;max-width:1000px;border-radius:16px;overflow:hidden;
+    border:1px solid var(--border);box-shadow:0 30px 80px -30px rgba(123,92,250,.45)}
+  .shot img{display:block;width:100%;height:auto}
+
+  /* Özellikler */
+  section{padding:80px 0}
+  h2{font-size:30px;letter-spacing:-.01em;margin-bottom:10px;text-align:center}
+  .sub{color:var(--mid);text-align:center;margin-bottom:44px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media (max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:560px){.grid{grid-template-columns:1fr}}
+  .f{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px}
+  .f b{display:block;font-size:17px;margin-bottom:6px}
+  .f p{color:var(--mid);font-size:15px}
+  .f i{font-style:normal;font-size:24px;display:block;margin-bottom:10px}
+
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+  .pair figure{border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--card)}
+  .pair img{display:block;width:100%;height:auto}
+  .pair figcaption{padding:12px 16px;color:var(--mid);font-size:14px}
+
+  /* Kurulum */
+  .steps{counter-reset:s;display:grid;gap:12px;max-width:720px;margin:0 auto}
+  .step{counter-increment:s;background:var(--card);border:1px solid var(--border);
+    border-radius:14px;padding:18px 20px 18px 64px;position:relative}
+  .step::before{content:counter(s);position:absolute;left:20px;top:18px;width:28px;height:28px;
+    border-radius:50%;background:var(--raised);color:var(--accent);font-weight:700;
+    display:grid;place-items:center;font-size:14px}
+  .step b{display:block;margin-bottom:2px}
+  .step p{color:var(--mid);font-size:15px}
+  code{background:var(--deep);border:1px solid var(--border);padding:2px 7px;border-radius:6px;
+    font-family:ui-monospace,Consolas,monospace;font-size:13.5px;color:var(--hi)}
+  .note{max-width:720px;margin:18px auto 0;font-size:14px;color:var(--mid);
+    border-left:3px solid var(--warn);padding:10px 16px;background:var(--card);border-radius:0 10px 10px 0}
+
+  footer{border-top:1px solid var(--border);padding:28px 0;color:var(--dim);font-size:14px;text-align:center}
+  footer a{color:var(--mid)}
+
+  @media (max-width:720px){
+    .pair{grid-template-columns:1fr}
+    header{padding-top:30px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="brand" href="#"><span>⚡</span> Beslenme Takip</a>
+    <a class="gh" href="https://github.com/kahraman-efe/pythonprojesunum">
+      <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      Kaynak kod
+    </a>
+  </nav>
+
+  <header>
+    <div class="badge">Ücretsiz · Açık kaynak · Windows</div>
+    <h1>Ne yediğini bil,<br><em>hedefine</em> ulaş.</h1>
+    <p class="lead">Kalori, protein, su ve adımlarını tek ekrandan takip et. Hedeflerin boyuna, kilona ve aktivitene göre otomatik hesaplanır.</p>
+    <div class="cta">
+      <a class="btn btn-primary" id="download"
+         href="https://github.com/kahraman-efe/pythonprojesunum/releases/latest/download/BeslenmeTakip.exe">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Windows için indir
+      </a>
+      <a class="btn btn-ghost" href="#kurulum">Nasıl kurulur?</a>
+    </div>
+    <p class="meta">
+      <span id="version">Son sürüm</span> ·
+      <a href="https://github.com/kahraman-efe/pythonprojesunum/releases">Tüm sürümler</a> ·
+      macOS / Linux: <a href="#kaynaktan">kaynaktan çalıştır</a>
+    </p>
+
+    <div class="shot">
+      <img src="img/home.webp" width="1300" height="800" alt="Beslenme Takip ana ekranı: günlük kalori, protein, yakılan kalori, su takibi ve makro dağılımı">
+    </div>
+  </header>
+</div>
+
+<section>
+  <div class="wrap">
+    <h2>Neler yapabilirsin?</h2>
+    <p class="sub">Basit bir kalori sayacından fazlası.</p>
+    <div class="grid">
+      <div class="f"><i>🎯</i><b>Kişisel hedefler</b><p>Kalori, protein ve su hedefin boy, kilo, yaş ve aktivite seviyene göre hesaplanır.</p></div>
+      <div class="f"><i>🍽️</i><b>Öğün kaydı</b><p>Hazır besin listesinden seç, gramı gir; makrolar otomatik hesaplanır. Kendi tariflerini de ekle.</p></div>
+      <div class="f"><i>📊</i><b>7 günlük grafikler</b><p>Kalori, adım, makro, su ve uyku trendlerini haftalık grafiklerle gör.</p></div>
+      <div class="f"><i>🔥</i><b>Seri sistemi</b><p>Hedefini tutturduğun her gün serin büyür. Eksik kalan protein veya su için uyarı alırsın.</p></div>
+      <div class="f"><i>📐</i><b>Beden ölçüleri</b><p>Kilo, bel, göğüs, kalça ve kol ölçülerini kaydet, değişimi takip et.</p></div>
+      <div class="f"><i>📄</i><b>PDF rapor</b><p>Günlük beslenme ve aktivite özetini tek tıkla PDF olarak kaydet.</p></div>
+    </div>
+
+    <div class="pair">
+      <figure><img src="img/meal.webp" width="1300" height="800" loading="lazy" alt="Öğün ekleme ekranı"><figcaption>Kategoriye göre filtrele, listeden seç, gram gir.</figcaption></figure>
+      <figure><img src="img/stats.webp" width="1300" height="800" loading="lazy" alt="7 günlük kalori ve adım grafikleri"><figcaption>Haftalık kalori ve adım trendi.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="kurulum" style="background:var(--deep)">
+  <div class="wrap">
+    <h2>Kurulum</h2>
+    <p class="sub">Kurulum gerektirmez, tek dosya.</p>
+    <div class="steps">
+      <div class="step"><b>İndir</b><p>Yukarıdaki <strong>Windows için indir</strong> butonuna tıkla, <code>BeslenmeTakip.exe</code> inecek.</p></div>
+      <div class="step"><b>Çalıştır</b><p>Dosyaya çift tıkla. İlk açılış birkaç saniye sürebilir.</p></div>
+      <div class="step"><b>Hesap oluştur</b><p>Kayıt ol sekmesinden bilgilerini gir; hedeflerin otomatik hesaplanır.</p></div>
+    </div>
+    <p class="note">
+      Uygulama dijital olarak imzalı olmadığı için Windows “Bilgisayarınız korundu” uyarısı gösterebilir.
+      <strong>Ek bilgi → Yine de çalıştır</strong> ile açabilirsin. Kaynak kodun tamamı GitHub'da açık.
+    </p>
+
+    <div class="steps" id="kaynaktan" style="margin-top:40px">
+      <div class="step"><b>macOS / Linux: kaynaktan çalıştır</b>
+        <p><code>git clone https://github.com/kahraman-efe/pythonprojesunum</code><br>
+           <code>pip install -r requirements.txt</code><br>
+           <code>python main.py</code></p></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    Verilerin yalnızca kendi bilgisayarında saklanır, hiçbir sunucuya gönderilmez. ·
+    <a href="https://github.com/kahraman-efe">Kahraman Efe</a> tarafından geliştirildi.
+  </div>
+</footer>
+
+<script>
+  // Son sürüm numarasını GitHub'dan çek (başarısız olursa sayfa yine çalışır)
+  fetch("https://api.github.com/repos/kahraman-efe/pythonprojesunum/releases/latest")
+    .then(r => r.ok ? r.json() : null)
+    .then(d => {
+      if (!d) return;
+      const exe = (d.assets || []).find(a => a.name.endsWith(".exe"));
+      document.getElementById("version").textContent =
+        d.tag_name + (exe ? " · " + (exe.size / 1048576).toFixed(0) + " MB" : "");
+    })
+    .catch(() => {});
+</script>
+</body>
+</html>
