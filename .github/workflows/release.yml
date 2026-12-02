@@ -1,0 +1,49 @@
+# Her push'ta testleri çalıştırır.
+# "v" ile başlayan bir etiket (ör. v2.1.0) gönderildiğinde Windows .exe üretip
+# GitHub Releases'e yükler; indirme sayfasındaki buton hep son sürümü indirir.
+name: Test ve Sürüm
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Qt için sistem kütüphaneleri
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libfontconfig1
+      - run: pip install -r requirements-dev.txt
+      - run: pytest -q
+
+  windows-exe:
+    needs: test
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: windows-latest
+    permissions:
+      contents: write   # Release oluşturmak için
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt pyinstaller
+      - name: Tek dosyalık .exe üret
+        run: pyinstaller --noconfirm --onefile --windowed --name BeslenmeTakip main.py
+      - name: Release'e yükle
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/BeslenmeTakip.exe
+          generate_release_notes: true

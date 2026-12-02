@@ -13,7 +13,7 @@ Yeni özellikler:
   - Detaylı PDF raporu (pandas + tabulate)
 """
 
-import sys, sqlite3, math, json
+import sys, os, sqlite3, math, json, hashlib, hmac, secrets
 from datetime import datetime, date, timedelta
 
 # ── Kütüphane kontrolleri ──────────────────────────────────────────────────────
@@ -335,9 +335,55 @@ class PhysioCalc:
 # ═══════════════════════════════════════════════════════════════════════════════
 #  VERİTABANI (genişletilmiş)
 # ═══════════════════════════════════════════════════════════════════════════════
+PBKDF2_ITERATIONS = 600_000
+
+
+def hash_password(password: str) -> str:
+    """Şifreyi PBKDF2-SHA256 ile rastgele tuz kullanarak hash'ler.
+
+    Saklanan biçim: pbkdf2_sha256$<iterasyon>$<tuz_hex>$<hash_hex>
+    """
+    salt = secrets.token_bytes(16)
+    digest = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, PBKDF2_ITERATIONS)
+    return f"pbkdf2_sha256${PBKDF2_ITERATIONS}${salt.hex()}${digest.hex()}"
+
+
+def is_hashed(stored: str) -> bool:
+    return stored.startswith("pbkdf2_sha256$")
+
+
+def verify_password(password: str, stored: str) -> bool:
+    """Girilen şifreyi saklanan hash ile sabit zamanlı karşılaştırır."""
+    if not is_hashed(stored):
+        # Eski sürümden kalan düz metin kayıt (giriş sırasında hash'e yükseltilir)
+        return hmac.compare_digest(password.encode("utf-8"), stored.encode("utf-8"))
+    try:
+        _, iterations, salt_hex, digest_hex = stored.split("$")
+        digest = hashlib.pbkdf2_hmac(
+            "sha256", password.encode("utf-8"), bytes.fromhex(salt_hex), int(iterations)
+        )
+    except ValueError:
+        return False
+    return hmac.compare_digest(digest.hex(), digest_hex)
+
+
+def default_db_path() -> str:
+    """Veritabanını kullanıcının veri klasöründe tutar (exe sürümü için de çalışır)."""
+    base = os.environ.get("APPDATA") or os.path.join(os.path.expanduser("~"), ".local", "share")
+    folder = os.path.join(base, "BeslenmeTakip")
+    os.makedirs(folder, exist_ok=True)
+    path = os.path.join(folder, "beslenme_v2.db")
+    legacy = os.path.abspath("beslenme_v2.db")
+    if not os.path.exists(path) and os.path.exists(legacy):
+        # Eski sürümler veritabanını çalışma klasörüne yazıyordu; verileri koru
+        import shutil
+        shutil.copy2(legacy, path)
+    return path
+
+
 class DB:
-    def __init__(self, path="beslenme_v2.db"):
-        self.path = path
+    def __init__(self, path=None):
+        self.path = path or default_db_path()
         self._init()
         self._seed_recipes()
 
@@ -467,16 +513,24 @@ class DB:
             cur.execute("""INSERT INTO users
                 (username,password,weight,height,age,sex,activity,goal,calorie_goal,protein_goal,water_goal)
                 VALUES (?,?,?,?,?,?,?,?,?,?,?)""",
-                (username, password, weight, height, age, sex, activity, goal, cal_goal, prot_goal, water_goal))
+                (username, hash_password(password), weight, height, age, sex, activity, goal, cal_goal, prot_goal, water_goal))
             c.commit(); return cal_goal, prot_goal
         except sqlite3.IntegrityError: return False
         finally: c.close()
 
     def login(self, username, password):
         c = self._conn(); cur = c.cursor()
-        cur.execute("SELECT id FROM users WHERE username=? AND password=?", (username, password))
-        r = cur.fetchone(); c.close()
-        return r[0] if r else None
+        cur.execute("SELECT id, password FROM users WHERE username=?", (username,))
+        r = cur.fetchone()
+        if not r or not verify_password(password, r[1]):
+            c.close(); return None
+        uid, stored = r
+        if not is_hashed(stored):
+            # Eski düz metin şifreyi ilk başarılı girişte hash'e çevir
+            cur.execute("UPDATE users SET password=? WHERE id=?", (hash_password(password), uid))
+            c.commit()
+        c.close()
+        return uid
 
     def get_profile(self, uid):
         c = self._conn(); cur = c.cursor()
